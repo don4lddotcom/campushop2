@@ -11,12 +11,17 @@ const NEXT = {
 
 const when = (d) => new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-function Requests({ me, requests, onAccept, busy }) {
+function Requests({ me, requests, onAccept, onDemo, busy }) {
   if (!me.online) {
     return <p className="empty">You are offline. Go online to see paid ride requests.</p>;
   }
   if (!requests.length) {
-    return <p className="empty">No requests right now. This list refreshes every few seconds.</p>;
+    return (
+      <div className="empty">
+        <p>No requests right now. This list refreshes every few seconds.</p>
+        <button className="btn btn-ghost" type="button" disabled={busy} onClick={onDemo}>Demo: simulate a passenger request</button>
+      </div>
+    );
   }
   return (
     <ul className="req-list">
@@ -48,7 +53,7 @@ function Wallet({ wallet, me, reload, setError }) {
     setBusy(true);
     try {
       const d = await api('/driver/withdraw', { method: 'POST', body: { amount: Number(amount) } });
-      setMsg(d.status === 'success' ? 'Withdrawal sent to your bank.' : 'Withdrawal started. It should reach your bank shortly.');
+      setMsg('Withdrawal sent to your bank (demo).');
       setAmount('');
       await reload();
     } catch (err) {
@@ -180,7 +185,7 @@ function Profile({ me, reload, setError }) {
           <input inputMode="numeric" maxLength={10} pattern="\d{10}" placeholder="10 digits" value={bank.account_number} onChange={(e) => setBank({ ...bank, account_number: e.target.value.replace(/\D/g, '') })} required />
         </label>
         <button className="btn btn-primary" type="submit" disabled={busy === 'payout'}>{busy === 'payout' ? 'Checking account...' : 'Verify and save'}</button>
-        <p className="hint left">We check the account name with your bank before saving.</p>
+        <p className="hint left">Demo: bank details are saved in this browser only.</p>
       </form>
     </div>
   );
@@ -249,6 +254,10 @@ export default function Driver() {
       await Promise.all([loadActive(), loadRequests()]);
     }
   });
+  const simulate = () => run(async () => {
+    await api('/demo/request', { method: 'POST' });
+    await loadRequests();
+  });
   const step = (action) => run(async () => {
     try {
       await api(`/driver/rides/${active.id}/status`, { method: 'POST', body: { action } });
@@ -316,7 +325,7 @@ export default function Driver() {
           ))}
         </div>
 
-        {tab === 'rides' && (hasActive ? <p className="empty">Finish your current ride to see new requests.</p> : <Requests me={me} requests={requests} onAccept={accept} busy={busy} />)}
+        {tab === 'rides' && (hasActive ? <p className="empty">Finish your current ride to see new requests.</p> : <Requests me={me} requests={requests} onAccept={accept} onDemo={simulate} busy={busy} />)}
         {tab === 'wallet' && <Wallet wallet={wallet} me={me} reload={refresh} setError={setError} />}
         {tab === 'profile' && <Profile me={me} reload={refresh} setError={setError} />}
       </main>

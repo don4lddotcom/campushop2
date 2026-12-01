@@ -142,6 +142,7 @@ export function Signup() {
           </>
         )}
         {error && <p className="error" role="alert">{error}</p>}
+        <p className="hint left">Demo only: use a made-up password. Your account stays in this browser.</p>
         <button className="btn btn-primary btn-block" type="submit" disabled={busy}>{busy ? 'Creating account...' : 'Create account'}</button>
       </form>
     </Shell>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { AppHeader, Avatar, Check } from '../components.jsx';
-import { openPaystack } from '../paystack.js';
+import Checkout from '../Checkout.jsx';
 import { PICKUPS, DROPOFFS, TIMES, SERVICE_CHARGE, naira } from '../../shared/pricing.js';
 
 const LIVE = ['requested', 'accepted', 'arrived', 'in_progress'];
@@ -57,7 +57,7 @@ function Timeline({ status }) {
 
 export default function Student() {
   const { user } = useAuth();
-  const [config, setConfig] = useState(null);
+  const [checkout, setCheckout] = useState(null);
   const [ride, setRide] = useState(undefined);
   const [history, setHistory] = useState([]);
   const [form, setForm] = useState({ pickup_id: 'gateB', dropoff: 'Lecture Block A', time: '7:30 AM' });
@@ -81,7 +81,6 @@ export default function Student() {
   }, []);
 
   useEffect(() => {
-    api('/config').then(setConfig).catch((e) => setError(e.message));
     loadRide();
     loadHistory();
   }, [loadRide, loadHistory]);
@@ -94,13 +93,14 @@ export default function Student() {
 
   const pickup = PICKUPS.find((p) => p.id === form.pickup_id);
   const total = pickup.fare + SERVICE_CHARGE;
-  const test = config?.paymentsMode === 'mock';
 
-  async function confirmPayment(rideId) {
+  async function completePayment(method) {
     try {
-      await api(`/rides/${rideId}/verify`, { method: 'POST' });
+      await api(`/rides/${checkout.rideId}/pay`, { method: 'POST', body: { method } });
+      setCheckout(null);
       await loadRide();
     } catch (e) {
+      setCheckout(null);
       setError(e.message);
       await loadRide();
     } finally {
@@ -108,29 +108,24 @@ export default function Student() {
     }
   }
 
-  async function pay(rideId, payment) {
+  function closeCheckout() {
+    setCheckout(null);
+    setBusy(false);
+    loadRide();
+  }
+
+  async function demo(path) {
     setError('');
     setBusy(true);
-    if (test) return confirmPayment(rideId);
-    if (!config?.paystackPublicKey) {
-      setBusy(false);
-      setError('Payments are not set up yet. Please try again later.');
-      return undefined;
-    }
     try {
-      await openPaystack({
-        key: config.paystackPublicKey,
-        email: payment.email || user.email,
-        amountKobo: payment.amountKobo,
-        reference: payment.reference,
-        onSuccess: () => confirmPayment(rideId),
-        onClose: () => { setBusy(false); loadRide(); },
-      });
+      await api(path, { method: 'POST' });
+      await loadRide();
+      await loadHistory();
     } catch (e) {
-      setBusy(false);
       setError(e.message);
+    } finally {
+      setBusy(false);
     }
-    return undefined;
   }
 
   async function book(e) {
@@ -143,7 +138,7 @@ export default function Student() {
     setBusy(true);
     try {
       const d = await api('/rides', { method: 'POST', body: form });
-      await pay(d.rideId, d.payment);
+      setCheckout({ rideId: d.rideId, total });
     } catch (err) {
       setBusy(false);
       setError(err.message);
@@ -215,10 +210,10 @@ export default function Student() {
           <div><dt>Service charge</dt><dd>{naira(SERVICE_CHARGE)}</dd></div>
           <div className="total"><dt>You pay now</dt><dd>{naira(total)}</dd></div>
         </dl>
-        <button className="btn btn-primary btn-block" type="submit" disabled={busy || !config}>
-          {busy ? 'Working...' : test ? `Pay ${naira(total)} (simulated)` : `Pay ${naira(total)} and request ride`}
+        <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+          {busy ? 'Working...' : `Pay ${naira(total)} and request ride`}
         </button>
-        <p className="hint left">{test ? 'Test mode: no real money is charged.' : 'Pay by card, bank transfer or USSD. Full refund if no rider accepts.'}</p>
+        <p className="hint left">Demo: you can pay by card, bank transfer or USSD, and no real money moves. Full refund if no rider accepts.</p>
       </form>
     );
   } else if (ride.status === 'pending_payment') {
@@ -230,8 +225,8 @@ export default function Student() {
           <div><dt>{ride.pickup} to {ride.dropoff}</dt><dd>{ride.time}</dd></div>
           <div className="total"><dt>You pay</dt><dd>{naira(ride.total)}</dd></div>
         </dl>
-        <button className="btn btn-primary btn-block" type="button" disabled={busy} onClick={() => pay(ride.id, ride.payment)}>
-          {test ? `Pay ${naira(ride.total)} (simulated)` : `Pay ${naira(ride.total)}`}
+        <button className="btn btn-primary btn-block" type="button" disabled={busy} onClick={() => setCheckout({ rideId: ride.id, total: ride.total })}>
+          Pay {naira(ride.total)}
         </button>
         <button className="btn btn-ghost btn-block" type="button" disabled={busy} onClick={cancel}>Cancel</button>
       </div>
@@ -245,6 +240,7 @@ export default function Student() {
         {ride.backup_notice && <p className="notice" role="status">{ride.backup_notice}</p>}
         <RideSummary ride={ride} />
         <button className="btn btn-ghost btn-block" type="button" disabled={busy} onClick={cancel}>Cancel and get a refund</button>
+        <button className="text-btn" type="button" disabled={busy} onClick={() => demo('/demo/accept')}>Demo: let a nearby rider accept</button>
       </div>
     );
   } else if (['accepted', 'arrived', 'in_progress'].includes(ride.status)) {
@@ -256,6 +252,9 @@ export default function Student() {
         <Timeline status={ride.status} />
         <DriverCard ride={ride} />
         <RideSummary ride={ride} />
+        {ride.driver_name === 'Demo Rider' && (
+          <button className="text-btn" type="button" disabled={busy} onClick={() => demo('/demo/advance')}>Demo: move to the next step</button>
+        )}
       </div>
     );
   } else if (ride.status === 'completed') {
@@ -291,6 +290,7 @@ export default function Student() {
         <p className="greeting">Hi {user.name.split(' ')[0]}</p>
         {error && <p className="banner-error" role="alert">{error}</p>}
         {body}
+        {checkout && <Checkout total={checkout.total} onPay={completePayment} onClose={closeCheckout} />}
         {history.length > 0 && (
           <section className="history" aria-labelledby="hist">
             <h2 id="hist">Your rides</h2>

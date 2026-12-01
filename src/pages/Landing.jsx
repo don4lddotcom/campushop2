@@ -54,7 +54,7 @@ function HeroPreview() {
 }
 
 const STEPS = [
-  ['Book and pay', 'Choose your pickup, drop-off and time, then pay by card, bank transfer or USSD.'],
+  ['Book and pay', 'Choose your pickup, drop-off and time, then pay by card, bank transfer or USSD in the demo checkout.'],
   ['A rider accepts', 'Riders only see paid bookings. One accepts, and you see their name, plate and rating.'],
   ['Ride to class', 'Your rider arrives, takes you to class, and the trip is marked complete.'],
   ['Rate the ride', 'Your rating keeps riders reliable. The rider is paid into their CampusHop wallet.'],
@@ -68,11 +68,11 @@ const ROWS = [
 ];
 
 const FAQS = [
-  ['How do I pay?', 'When you book, you pay the fare plus the service charge through Paystack, using a card, bank transfer or USSD. Riders only see your booking after it is paid.'],
+  ['How do I pay?', 'When you book, you pay the fare plus the service charge by card, bank transfer or USSD. Riders only see your booking after it is paid. In this demo the checkout is simulated, so no real money moves.'],
   ['What if my rider cancels?', 'The booking goes back to other online riders, and the rider who cancelled cannot take it again. You will see a message while we find your backup.'],
-  ['Can I get a refund?', 'Yes. Cancel before a rider accepts and the full amount is refunded to your original payment method. Refunds can take a few days to show up, depending on your bank.'],
+  ['Can I get a refund?', 'Yes. Cancel before a rider accepts and the full amount is refunded.'],
   ['How do riders get paid?', 'When a trip is completed, the full fare goes into the rider\u2019s CampusHop wallet. They can withdraw to their bank account any time (minimum \u20A6500).'],
-  ['Is this a real service yet?', 'CampusHop is a student innovation project. Payments run through Paystack, so use test cards unless the project owner has switched to live mode.'],
+  ['Is this a real service yet?', 'No. CampusHop is a student innovation demo. Accounts, rides and wallets are stored in your own browser, and no real riders or payments are involved. To see a rider and a student together, open the site in two tabs of the same browser.'],
 ];
 
 export default function Landing() {
@@ -200,7 +200,7 @@ export default function Landing() {
       <footer className="site-footer">
         <div className="container foot">
           <Logo />
-          <p>A student innovation project.</p>
+          <p>A student innovation demo. Nothing here is real.</p>
         </div>
       </footer>
     </>

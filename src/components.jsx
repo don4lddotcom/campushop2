@@ -14,6 +14,8 @@ export function Logo() {
 export function AppHeader() {
   const { user, logout } = useAuth();
   return (
+    <>
+    <div className="demo-banner">Demo: your data stays in this browser. No real payments or riders. Do not use a real password.</div>
     <header className="site-header">
       <div className="container bar">
         <Logo />
@@ -32,6 +34,7 @@ export function AppHeader() {
         </div>
       </div>
     </header>
+    </>
   );
 }
 

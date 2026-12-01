@@ -302,3 +302,19 @@ details p { margin-top: 10px; color: var(--muted); max-width: 60ch; }
 .pill-pending { color: #8a6500; }
 .pill-success { color: var(--green-ink); }
 .pill-failed, .pill-reversed { color: var(--danger); }
+
+/* ---------- Demo banner + checkout ---------- */
+.demo-banner { background: var(--keke); color: var(--ink); text-align: center; font-size: 0.85rem; font-weight: 600; padding: 7px 16px; }
+.overlay { position: fixed; inset: 0; background: rgba(8, 28, 20, 0.6); display: grid; place-items: center; padding: 16px; z-index: 60; }
+.checkout { background: #fff; border-radius: 26px; width: min(440px, 100%); padding: 24px; display: grid; gap: 16px; max-height: 92vh; overflow-y: auto; box-shadow: 0 40px 80px -20px rgba(0,0,0,.5); --focus: var(--green); }
+.checkout-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.checkout-head h2 { font-size: 1.7rem; }
+.checkout-head p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+.tabs.small button { padding: 9px 6px; font-size: 0.92rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stack.tight { gap: 12px; }
+.transfer-box { display: grid; gap: 12px; }
+.ussd { font-family: var(--display); font-size: 2.2rem; font-weight: 800; text-align: center; background: var(--green-soft); border-radius: 18px; padding: 18px; color: var(--green-ink); }
+.empty .btn { margin-top: 14px; }
+.icon-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center; }
+.icon-btn:hover { border-color: var(--green); }
